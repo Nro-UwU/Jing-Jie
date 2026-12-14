@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# Rust / Tauri 构建产物
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# 可执行文件与安装包
+*.exe
+*.msi
+*.msix
+*.appx
+
+# 日志与临时文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

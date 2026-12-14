@@ -1,0 +1,14 @@
+{
+  "name": "jingjie",
+  "private": true,
+  "version": "1.0.0",
+  "description": "静界 · 专注番茄钟（桌面版）",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build",
+    "dev": "tauri dev"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

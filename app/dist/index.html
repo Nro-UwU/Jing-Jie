@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>静界 · 专注番茄钟</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#06080f;
+    --text:#eef1ff;
+    --muted:#98a0c4;
+    --accent:#ffc46b;
+    --accent-2:#ff8a5c;
+    --card:rgba(255,255,255,.05);
+    --card-2:rgba(255,255,255,.035);
+    --border:rgba(255,255,255,.09);
+    --radius:26px;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:"Inter","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+
+  /* ---------- 背景 ---------- */
+  .aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+    radial-gradient(1200px 700px at 15% -10%, #1b1440 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, #0c2a3f 0%, transparent 55%),
+    radial-gradient(800px 700px at 50% 110%, #2a1030 0%, transparent 60%),
+    #06080f;}
+  .aurora i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.55;animation:drift 28s ease-in-out infinite alternate}
+  .aurora i:nth-child(1){width:520px;height:520px;background:#3b2590;top:-170px;left:-130px}
+  .aurora i:nth-child(2){width:470px;height:470px;background:#0e4a6b;bottom:-160px;right:-110px;animation-delay:-9s}
+  .aurora i:nth-child(3){width:430px;height:430px;background:#6d1f42;top:38%;left:54%;animation-delay:-18s;opacity:.32}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(70px,-50px,0) scale(1.18)}}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* ---------- 布局 ---------- */
+  .app{max-width:1180px;margin:0 auto;padding:32px 22px 56px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:16px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    box-shadow:0 12px 30px -8px rgba(255,160,90,.65)}
+  .logo svg{width:23px;height:23px;stroke:#3a1a06;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:20px;margin:0;letter-spacing:.6px;font-weight:700}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px;letter-spacing:.3px}
+  .badge{font-size:11.5px;color:var(--muted);border:1px solid var(--border);background:rgba(255,255,255,.04);
+    padding:7px 14px;border-radius:999px;letter-spacing:.5px;backdrop-filter:blur(10px)}
+  .badge b{color:var(--accent);font-weight:600}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:20px;align-items:stretch}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 24px 70px -34px rgba(0,0,0,.95);position:relative;overflow:hidden;
+    transition:border-color .3s,transform .3s}
+  .card:hover{border-color:rgba(255,255,255,.14)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .card-title{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;letter-spacing:.4px}
+  .card-title .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .card-hint{font-size:11.5px;color:var(--muted)}
+
+  /* ---------- 计时器 ---------- */
+  .timer-card{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px 22px}
+  .mode-tabs{display:flex;gap:4px;background:rgba(255,255,255,.06);padding:4px;border-radius:999px;border:1px solid var(--border)}
+  .mode-tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:7px 18px;
+    border-radius:999px;cursor:pointer;transition:.25s;letter-spacing:.4px}
+  .mode-tabs button.on{background:linear-gradient(135deg,#ffd08a,#ff8a5c);color:#241303;font-weight:700;
+    box-shadow:0 8px 20px -8px rgba(255,160,90,.8)}
+
+  .ring-wrap{position:relative;width:min(330px,80vw);aspect-ratio:1;display:grid;place-items:center;margin:6px 0}
+  .ring-wrap::before{content:"";position:absolute;inset:10%;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,rgba(255,196,107,.13),transparent 62%);filter:blur(12px)}
+  .ring-wrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:11}
+  .ring-progress{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;
+    stroke-dasharray:942.48;stroke-dashoffset:942.48;transition:stroke-dashoffset .22s linear;
+    filter:drop-shadow(0 0 12px rgba(255,170,90,.45))}
+  .ring-inner{position:relative;z-index:2;text-align:center}
+  .time{font-size:clamp(48px,8.4vw,66px);font-weight:200;letter-spacing:2px;line-height:1;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .status{margin-top:14px;font-size:12px;letter-spacing:4px;color:var(--muted);text-transform:uppercase}
+
+  .controls{display:flex;align-items:center;gap:14px;margin-top:2px}
+  .ghost-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.05);
+    color:var(--text);font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.2s;font-weight:600;font-family:inherit}
+  .ghost-btn:hover{background:rgba(255,255,255,.13);transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+  .ghost-btn:active{transform:translateY(0) scale(.96)}
+  .ghost-btn.reset{width:44px;height:44px;font-size:14px}
+  .primary{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;letter-spacing:2px;
+    padding:0 42px;height:60px;border-radius:999px;color:#241303;
+    background:linear-gradient(135deg,#ffd08a,#ff8a5c);
+    box-shadow:0 16px 36px -12px rgba(255,150,80,.8);transition:.2s}
+  .primary:hover{transform:translateY(-2px);box-shadow:0 22px 44px -14px rgba(255,150,80,.95)}
+  .primary:active{transform:translateY(0) scale(.98)}
+
+  .presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;transition:opacity .3s}
+  .presets button{font:inherit;font-size:12px;color:var(--muted);background:rgba(255,255,255,.045);
+    border:1px solid var(--border);padding:6px 14px;border-radius:999px;cursor:pointer;transition:.18s}
+  .presets button:hover{color:var(--text);border-color:rgba(255,196,107,.5);background:rgba(255,196,107,.1)}
+  .presets button.on{color:#241303;background:linear-gradient(135deg,#ffd08a,#ff8a5c);border-color:transparent;font-weight:700}
+
+  .stats{display:flex;gap:34px;margin-top:6px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);width:100%;justify-content:center}
+  .stat{text-align:center}
+  .stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;color:var(--muted);letter-spacing:1px}
+
+  /* ---------- 声音 ---------- */
+  .sounds{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .sound{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;
+    border:1px solid var(--border);background:var(--card-2);cursor:pointer;transition:.22s;user-select:none;position:relative;overflow:hidden}
+  .sound:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+  .sound .ic{width:20px;height:20px;display:grid;place-items:center;color:rgba(238,241,255,.72);transition:.25s;flex:0 0 auto}
+  .sound .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .sound:hover .ic{color:#fff}
+  .sound .nm{font-size:12.5px;letter-spacing:.3px}
+  .sound .st{margin-left:auto;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);transition:.2s}
+  .sound.on{border-color:rgba(255,196,107,.55);
+    background:linear-gradient(135deg,rgba(255,196,107,.2),rgba(255,138,92,.09));
+    box-shadow:inset 0 0 0 1px rgba(255,196,107,.16),0 10px 24px -16px rgba(255,160,90,.9)}
+  .sound.on .ic{color:var(--accent);transform:scale(1.06);filter:drop-shadow(0 0 8px rgba(255,196,107,.6))}
+  .sound.on .st{background:var(--accent);box-shadow:0 0 9px var(--accent)}
+
+  /* ---------- 滑块 ---------- */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(255,255,255,.12) var(--p,50%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;
+    box-shadow:0 0 0 4px rgba(255,196,107,.22);transition:box-shadow .15s}
+  input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 7px rgba(255,196,107,.28)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,196,107,.22)}
+  .vol{display:flex;align-items:center;gap:11px;margin-top:16px}
+  .vol .lbl{font-size:12px;color:var(--muted);min-width:32px;letter-spacing:.3px}
+  .vol .pct{font-size:11.5px;color:var(--muted);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- 音乐 ---------- */
+  .drop{border:1px dashed rgba(255,255,255,.18);border-radius:15px;padding:14px;text-align:center;
+    color:var(--muted);font-size:12.5px;cursor:pointer;transition:.2s;background:rgba(255,255,255,.02);line-height:1.6}
+  .drop:hover,.drop.over{border-color:rgba(255,196,107,.6);color:var(--text);background:rgba(255,196,107,.07)}
+  .drop b{color:var(--accent);font-weight:600}
+  .playlist{margin-top:11px;max-height:158px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:4px}
+  .playlist::-webkit-scrollbar{width:6px}
+  .playlist::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px}
+  .playlist::-webkit-scrollbar-track{background:transparent}
+  .empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  .track{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;
+    background:rgba(255,255,255,.03);border:1px solid transparent;cursor:pointer;transition:.18s;font-size:12.5px}
+  .track:hover{background:rgba(255,255,255,.07)}
+  .track.on{background:linear-gradient(90deg,rgba(255,196,107,.18),rgba(255,255,255,.03));border-color:rgba(255,196,107,.35)}
+  .track .idx{color:var(--muted);font-size:11px;width:15px;text-align:center;font-variant-numeric:tabular-nums}
+  .track.on .idx{color:var(--accent)}
+  .track .tname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .track .tdur{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .track .del{opacity:0;color:#ff9a9a;font-size:13px;transition:.15s;border:0;background:none;cursor:pointer;padding:0 3px;line-height:1}
+  .track:hover .del{opacity:.85}
+  .eq{display:flex;gap:2px;align-items:flex-end;height:13px;margin-right:2px}
+  .eq i{width:3px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
+  .eq i:nth-child(1){animation-delay:0s}
+  .eq i:nth-child(2){animation-delay:.18s}
+  .eq i:nth-child(3){animation-delay:.36s}
+  @keyframes eq{0%,100%{height:3px}50%{height:13px}}
+
+  .music-controls{display:flex;align-items:center;gap:9px;margin-top:13px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.05);
+    color:var(--text);cursor:pointer;display:grid;place-items:center;transition:.18s;font-size:13px;font-family:inherit}
+  .icon-btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+  .icon-btn svg{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:1.5;
+    stroke-linecap:round;stroke-linejoin:round}
+  .icon-btn.play svg{width:18px;height:18px}
+  .icon-btn.play{width:46px;height:46px;background:linear-gradient(135deg,#ffd08a,#ff8a5c);color:#241303;border:0;
+    font-size:16px;box-shadow:0 12px 26px -12px rgba(255,150,80,.9)}
+  .mode-pill{margin-left:auto;font:inherit;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.05);
+    border:1px solid var(--border);padding:7px 13px;border-radius:999px;cursor:pointer;transition:.18s;letter-spacing:.3px}
+  .mode-pill:hover{color:var(--text);border-color:rgba(255,196,107,.5)}
+  .mode-pill b{color:var(--accent);font-weight:600}
+  .mode-pill svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:6px}
+
+  .prog{margin-top:13px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);cursor:pointer;position:relative;overflow:hidden}
+  .prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .music-meta{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;color:var(--muted);
+    font-variant-numeric:tabular-nums;letter-spacing:.3px}
+
+  footer{margin-top:22px;text-align:center;color:rgba(152,160,196,.6);font-size:11.5px;letter-spacing:.6px}
+  footer kbd{font-family:inherit;background:rgba(255,255,255,.07);border:1px solid var(--border);
+    border-radius:6px;padding:2px 7px;margin:0 3px;color:var(--muted);font-size:10.5px}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,24px);background:rgba(18,22,38,.94);
+    border:1px solid var(--border);padding:11px 22px;border-radius:999px;font-size:13px;opacity:0;
+    pointer-events:none;transition:.35s cubic-bezier(.2,.8,.3,1);backdrop-filter:blur(12px);z-index:60;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.9);letter-spacing:.3px}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:920px){
+    .grid{grid-template-columns:1fr}
+    .timer-card{grid-row:auto}
+    .app{padding:22px 16px 44px}
+    header{flex-direction:column;align-items:flex-start;gap:12px}
+  }
+  @media (max-width:520px){
+    .controls{gap:9px;flex-wrap:wrap;justify-content:center}
+    .primary{padding:0 28px;height:54px;font-size:14px;letter-spacing:1px}
+    .ghost-btn{width:46px;height:46px}
+    .ghost-btn.reset{width:40px;height:40px}
+    .stats{gap:16px}
+    .stat b{font-size:19px}
+    .ring-wrap{width:min(292px,84vw)}
+    .mode-tabs button{padding:7px 14px;font-size:12.5px}
+    .card{padding:18px;border-radius:22px}
+    .sound{padding:9px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<main class="app">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.9"/><path d="M9.6 2.6h4.8"/></svg></div>
+      <div>
+        <h1>静界</h1>
+        <div class="sub">专注番茄钟 · 白噪音混音台</div>
+      </div>
+    </div>
+    <div class="badge">今日已完成 <b id="badgeDone">0</b> 轮专注</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- ================= 计时器 ================= -->
+    <section class="card timer-card">
+      <div class="mode-tabs" id="modeTabs">
+        <button data-mode="countdown" class="on">倒计时</button>
+        <button data-mode="stopwatch">正计时</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg viewBox="0 0 340 340">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%"  stop-color="#ffd98f"/>
+              <stop offset="55%" stop-color="#ffab63"/>
+              <stop offset="100%" stop-color="#ff7e6b"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="170" cy="170" r="150"/>
+          <circle class="ring-progress" id="ringProgress" cx="170" cy="170" r="150"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="time" id="time">25:00</div>
+          <div class="status" id="status">准备开始</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ghost-btn reset" id="resetBtn" title="重置 (R)">↺</button>
+        <button class="ghost-btn" id="minusBtn" title="减少 5 分钟 (↓)">−5</button>
+        <button class="primary" id="startBtn">开始专注</button>
+        <button class="ghost-btn" id="plusBtn" title="增加 5 分钟 (↑)">+5</button>
+      </div>
+
+      <div class="presets" id="presets">
+        <button data-min="15">15 分</button>
+        <button data-min="25" class="on">25 分</button>
+        <button data-min="45">45 分</button>
+        <button data-min="60">60 分</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="statDone">0</b><span>今日完成轮数</span></div>
+        <div class="stat"><b id="statMin">0</b><span>今日专注分钟</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>累计完成轮数</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 白噪音 ================= -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="dot"></span>环境声音</div>
+        <div class="card-hint">可同时叠加多种</div>
+      </div>
+
+      <div class="sounds" id="sounds"></div>
+
+      <div class="vol">
+        <span class="lbl">音量</span>
+        <input type="range" id="ambVol" min="0" max="100" value="70" />
+        <span class="pct" id="ambPct">70%</span>
+      </div>
+    </section>
+
+    <!-- ================= 音乐 ================= -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="dot" style="background:#8f7bff;box-shadow:0 0 10px #8f7bff"></span>我的音乐</div>
+        <div class="card-hint">支持 .mp3 导入</div>
+      </div>
+
+      <div class="drop" id="dropZone">
+        点击选择或拖拽 <b>.mp3</b> 文件到此处导入
+      </div>
+      <input type="file" id="fileInput" accept="audio/mpeg,.mp3,audio/*" multiple hidden />
+
+      <div class="playlist" id="playlist"></div>
+
+      <div class="music-controls">
+        <button class="icon-btn" id="prevBtn" title="上一首"><svg viewBox="0 0 24 24"><path d="M18.5 19.5 8.5 12l10-7.5z"/><path d="M5.5 5v14"/></svg></button>
+        <button class="icon-btn play" id="playBtn" title="播放 / 暂停"><svg viewBox="0 0 24 24"><path d="M7.5 4.6 20 12 7.5 19.4z"/></svg></button>
+        <button class="icon-btn" id="nextBtn" title="下一首"><svg viewBox="0 0 24 24"><path d="M5.5 4.5 15.5 12l-10 7.5z"/><path d="M18.5 5v14"/></svg></button>
+        <button class="mode-pill" id="modeBtn" title="切换播放模式">顺序播放</button>
+      </div>
+
+      <div class="prog" id="musicBar"><i id="musicProg"></i></div>
+      <div class="music-meta">
+        <span id="musicNow">未在播放</span>
+        <span id="musicTime">00:00 / 00:00</span>
+      </div>
+
+      <div class="vol">
+        <span class="lbl">音量</span>
+        <input type="range" id="musVol" min="0" max="100" value="75" />
+        <span class="pct" id="musPct">75%</span>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <kbd>Space</kbd> 开始 / 暂停 · <kbd>R</kbd> 重置 · <kbd>↑</kbd><kbd>↓</kbd> 调整 5 分钟
+  </footer>
+</main>
+
+<audio id="musicAudio" preload="auto"></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   工具
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fj_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fj_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function fillRange(el) {
+  const p = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty('--p', p + '%');
+}
+
+/* =========================================================
+   计时器
+   ========================================================= */
+const RING_C = 2 * Math.PI * 150;
+const el = {
+  time: $('#time'), status: $('#status'), ring: $('#ringProgress'),
+  start: $('#startBtn'), reset: $('#resetBtn'), plus: $('#plusBtn'), minus: $('#minusBtn'),
+  presets: $('#presets'), modeTabs: $('#modeTabs'),
+  done: $('#statDone'), min: $('#statMin'), total: $('#statTotal'), badge: $('#badgeDone')
+};
+
+const T = {
+  mode: store.get('mode', 'countdown'),
+  duration: clamp(store.get('duration', 1500), 60, 10800),
+  remaining: 0,
+  elapsed: 0,
+  acc: 0,
+  running: false,
+  endAt: 0,
+  startAt: 0,
+  timer: null
+};
+T.remaining = T.duration;
+
+function fmt(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function render() {
+  let seconds, p;
+  if (T.mode === 'countdown') {
+    seconds = Math.ceil(T.remaining);
+    p = T.duration > 0 ? 1 - T.remaining / T.duration : 0;
+  } else {
+    seconds = Math.floor(T.elapsed);
+    p = (T.elapsed % 60) / 60;
+  }
+  el.time.textContent = fmt(seconds);
+  el.ring.style.strokeDashoffset = RING_C * (1 - clamp(p, 0, 1));
+  document.title = T.running ? `${fmt(seconds)} · 静界` : '静界 · 专注番茄钟';
+}
+
+function tick() {
+  if (T.mode === 'countdown') {
+    T.remaining = Math.max(0, (T.endAt - performance.now()) / 1000);
+    if (T.remaining <= 0) { complete(); return; }
+  } else {
+    T.elapsed = T.acc + (performance.now() - T.startAt) / 1000;
+  }
+  render();
+}
+
+function startTimer() {
+  if (T.running) return pauseTimer();
+  ensureCtx();
+  if (T.mode === 'countdown' && T.remaining <= 0) T.remaining = T.duration;
+  T.running = true;
+  if (T.mode === 'countdown') T.endAt = performance.now() + T.remaining * 1000;
+  else T.startAt = performance.now();
+  clearInterval(T.timer);
+  T.timer = setInterval(tick, 100);
+  el.start.textContent = '暂停';
+  el.status.textContent = T.mode === 'countdown' ? '专注中' : '计时中';
+  tick();
+}
+
+function pauseTimer() {
+  T.running = false;
+  clearInterval(T.timer);
+  if (T.mode === 'countdown') T.remaining = Math.max(0, (T.endAt - performance.now()) / 1000);
+  else T.acc += (performance.now() - T.startAt) / 1000;
+  el.start.textContent = '继续';
+  el.status.textContent = '已暂停';
+  render();
+}
+
+function resetTimer() {
+  T.running = false;
+  clearInterval(T.timer);
+  T.acc = 0; T.elapsed = 0; T.remaining = T.duration;
+  el.start.textContent = '开始专注';
+  el.status.textContent = T.mode === 'countdown' ? '准备开始' : '正计时';
+  render();
+}
+
+function complete() {
+  clearInterval(T.timer);
+  T.running = false;
+  T.remaining = 0;
+  render();
+  el.start.textContent = '开始专注';
+  el.status.textContent = '完成 · 干得漂亮';
+  chime();
+  bumpStat();
+  toast('🎉 这一轮专注完成，起来走走吧');
+  T.remaining = T.duration;
+  setTimeout(() => { if (!T.running) { el.status.textContent = '准备开始'; render(); } }, 2000);
+}
+
+function adjust(min) {
+  const d = min * 60;
+  T.duration = clamp(T.duration + d, 60, 10800);
+  if (T.mode === 'countdown') {
+    if (T.running) {
+      T.endAt += d;
+      T.remaining = Math.max(0, (T.endAt - performance.now()) / 1000);
+    } else {
+      T.remaining = clamp(T.remaining + d, 0, 10800);
+    }
+  }
+  store.set('duration', T.duration);
+  syncPresets();
+  render();
+}
+
+function syncPresets() {
+  $$('#presets button').forEach(b => {
+    b.classList.toggle('on', Number(b.dataset.min) * 60 === T.duration);
+  });
+}
+
+function applyModeUI() {
+  $$('#modeTabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === T.mode));
+  const cd = T.mode === 'countdown';
+  el.plus.style.opacity = el.minus.style.opacity = cd ? '1' : '.22';
+  el.plus.style.pointerEvents = el.minus.style.pointerEvents = cd ? 'auto' : 'none';
+  el.presets.style.opacity = cd ? '1' : '.35';
+  el.presets.style.pointerEvents = cd ? 'auto' : 'none';
+}
+
+function setMode(m) {
+  if (T.mode === m) return;
+  T.mode = m;
+  store.set('mode', m);
+  resetTimer();
+  applyModeUI();
+  render();
+}
+
+/* ---------- 统计 ---------- */
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function loadStats() {
+  if (store.get('statDate', '') !== todayKey()) {
+    store.set('statDate', todayKey());
+    store.set('doneToday', 0);
+    store.set('minToday', 0);
+  }
+  const done = store.get('doneToday', 0);
+  const min = store.get('minToday', 0);
+  const total = store.get('doneTotal', 0);
+  el.done.textContent = done;
+  el.min.textContent = min;
+  el.total.textContent = total;
+  el.badge.textContent = done;
+}
+function bumpStat() {
+  store.set('doneToday', store.get('doneToday', 0) + 1);
+  store.set('minToday', Math.round(store.get('minToday', 0) + T.duration / 60));
+  store.set('doneTotal', store.get('doneTotal', 0) + 1);
+  loadStats();
+}
+
+/* =========================================================
+   音频引擎
+   ========================================================= */
+let AC = null, master = null, musicGain = null;
+let ambienceVol = store.get('ambVol', 0.7);
+let musicVol = store.get('musVol', 0.75);
+const musicEl = $('#musicAudio');
+
+function ensureCtx() {
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    AC = new Ctx();
+    master = AC.createGain();
+    master.gain.value = ambienceVol;
+    master.connect(AC.destination);
+    musicGain = AC.createGain();
+    musicGain.gain.value = musicVol;
+    musicGain.connect(AC.destination);
+    try {
+      const src = AC.createMediaElementSource(musicEl);
+      src.connect(musicGain);
+    } catch (e) {}
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+
+/* ---------- 噪声缓冲 ---------- */
+const bufCache = {};
+function getBuf(kind) {
+  if (bufCache[kind]) return bufCache[kind];
+  const len = Math.floor(AC.sampleRate * 3);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  if (kind === 'white') {
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  } else if (kind === 'pink') {
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886*b0 + w*0.0555179;
+      b1 = 0.99332*b1 + w*0.0750759;
+      b2 = 0.96900*b2 + w*0.1538520;
+      b3 = 0.86650*b3 + w*0.3104856;
+      b4 = 0.55000*b4 + w*0.5329522;
+      b5 = -0.7616*b5 - w*0.0168980;
+      d[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
+  } else { // brown
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      d[i] = last * 3.5;
+    }
+  }
+  bufCache[kind] = buf;
+  return buf;
+}
+
+function noiseSrc(kind) {
+  const s = AC.createBufferSource();
+  s.buffer = getBuf(kind);
+  s.loop = true;
+  s.start();
+  return s;
+}
+function filt(type, freq, q = 1) {
+  const f = AC.createBiquadFilter();
+  f.type = type; f.frequency.value = freq; f.Q.value = q;
+  return f;
+}
+function lfo(target, freq, depth, type = 'sine') {
+  const o = AC.createOscillator();
+  o.type = type; o.frequency.value = freq;
+  const g = AC.createGain(); g.gain.value = depth;
+  o.connect(g); g.connect(target); o.start();
+  return () => { try { o.stop(); } catch (e) {} };
+}
+function burst(out, freq, q, peak, dur) {
+  const s = AC.createBufferSource();
+  s.buffer = getBuf('white');
+  const bp = filt('bandpass', freq, q);
+  const g = AC.createGain();
+  const t = AC.currentTime;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(bp); bp.connect(g); g.connect(out);
+  s.start(t, Math.random() * 2);
+  s.stop(t + dur + 0.02);
+}
+
+/* ---------- 各声音构造器 ---------- */
+function buildWhite(out) {
+  const s = noiseSrc('white');
+  const lp = filt('lowpass', 9000, .5);
+  const g = AC.createGain(); g.gain.value = .3;
+  s.connect(lp); lp.connect(g); g.connect(out);
+  return [() => s.stop()];
+}
+
+function buildRain(out) {
+  const s = noiseSrc('white');
+  const hp = filt('highpass', 400, .6);
+  const lp = filt('lowpass', 1600, .5);
+  const g = AC.createGain(); g.gain.value = .45;
+  s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out);
+  const stops = [() => s.stop(), lfo(g.gain, .13, .1)];
+  const iv = setInterval(() => {
+    if (Math.random() < .6) burst(out, 1800 + Math.random() * 2600, 3, .22 + Math.random() * .3, .03 + Math.random() * .07);
+  }, 130);
+  stops.push(() => clearInterval(iv));
+  return stops;
+}
+
+function buildStorm(out) {
+  const s = noiseSrc('white');
+  const hp = filt('highpass', 300, .6);
+  const lp = filt('lowpass', 1400, .5);
+  const g = AC.createGain(); g.gain.value = .45;
+  s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out);
+  const stops = [() => s.stop(), lfo(g.gain, .18, .15)];
+  let alive = true;
+  const rumble = () => {
+    if (!alive) return;
+    const t = AC.currentTime;
+    const src = AC.createBufferSource(); src.buffer = getBuf('brown');
+    const f = filt('lowpass', 160, .8);
+    const gg = AC.createGain();
+    const dur = 2.5 + Math.random() * 3;
+    gg.gain.setValueAtTime(0.0001, t);
+    gg.gain.exponentialRampToValueAtTime(.9, t + .35);
+    gg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(gg); gg.connect(out);
+    src.start(t); src.stop(t + dur + .1);
+    setTimeout(rumble, 7000 + Math.random() * 13000);
+  };
+  setTimeout(rumble, 2200 + Math.random() * 3800);
+  stops.push(() => { alive = false; });
+  return stops;
+}
+
+function buildWaves(out) {
+  const s = noiseSrc('brown');
+  const lp = filt('lowpass', 900, .8);
+  const g = AC.createGain(); g.gain.value = .5;
+  s.connect(lp); lp.connect(g); g.connect(out);
+  return [() => s.stop(), lfo(g.gain, .07, .28), lfo(lp.frequency, .07, 500)];
+}
+
+function buildStream(out) {
+  const s = noiseSrc('white');
+  const hp = filt('highpass', 1200, .7);
+  const bp = filt('bandpass', 3000, 1.2);
+  const g = AC.createGain(); g.gain.value = .35;
+  s.connect(hp); hp.connect(bp); bp.connect(g); g.connect(out);
+  return [() => s.stop(), lfo(g.gain, .9, .12), lfo(bp.frequency, .5, 600)];
+}
+
+function buildFire(out) {
+  const s = noiseSrc('brown');
+  const lp = filt('lowpass', 700, .7);
+  const g = AC.createGain(); g.gain.value = .5;
+  s.connect(lp); lp.connect(g); g.connect(out);
+  const stops = [() => s.stop(), lfo(g.gain, .35, .08)];
+  const iv = setInterval(() => {
+    if (Math.random() < .45) burst(out, 900 + Math.random() * 2200, 4, .3, .015 + Math.random() * .05);
+  }, 110);
+  stops.push(() => clearInterval(iv));
+  return stops;
+}
+
+function buildWind(out) {
+  const s = noiseSrc('pink');
+  const bp = filt('bandpass', 500, 1.1);
+  const g = AC.createGain(); g.gain.value = .5;
+  s.connect(bp); bp.connect(g); g.connect(out);
+  return [() => s.stop(), lfo(bp.frequency, .05, 320), lfo(g.gain, .11, .18)];
+}
+
+function buildForest(out) {
+  const s = noiseSrc('pink');
+  const bp = filt('bandpass', 700, .8);
+  const g = AC.createGain(); g.gain.value = .22;
+  s.connect(bp); bp.connect(g); g.connect(out);
+  const stops = [() => s.stop(), lfo(g.gain, .09, .08)];
+
+  let alive = true;
+  const chirpOnce = () => {
+    const t = AC.currentTime;
+    const base = 2200 + Math.random() * 1600;
+    const o = AC.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(base, t);
+    o.frequency.exponentialRampToValueAtTime(base * (1.2 + Math.random() * .5), t + .09);
+    o.frequency.exponentialRampToValueAtTime(base * .9, t + .18);
+    const gg = AC.createGain();
+    gg.gain.setValueAtTime(0.0001, t);
+    gg.gain.exponentialRampToValueAtTime(.12, t + .02);
+    gg.gain.exponentialRampToValueAtTime(0.0001, t + .22);
+    o.connect(gg); gg.connect(out);
+    o.start(t); o.stop(t + .25);
+  };
+  const loop = () => {
+    if (!alive) return;
+    chirpOnce();
+    if (Math.random() < .45) setTimeout(() => { if (alive) chirpOnce(); }, 140 + Math.random() * 180);
+    setTimeout(loop, 1600 + Math.random() * 4200);
+  };
+  setTimeout(loop, 900 + Math.random() * 1800);
+  stops.push(() => { alive = false; });
+  return stops;
+}
+
+/* ---------- 声音清单 ---------- */
+const ICONS = {
+  white:  '<path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/>',
+  rain:   '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 15v5M12 17v5M16 15v5"/>',
+  storm:  '<path d="M6 16.3A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 .5 8.97"/><path d="m13 11-3.5 6H14l-3 6"/>',
+  waves:  '<path d="M2 7c.6.5 1.2 1 2.5 1C7 8 7 6 9.5 6c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 13c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 19c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  stream: '<path d="M12 21.5a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5-2 1.6-3 3.5-3 5.5a7 7 0 0 0 7 7z"/>',
+  fire:   '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  wind:   '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  forest: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  list:   '<path d="M4 6h16M4 12h16M4 18h9"/>',
+  random: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+  single: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'
+};
+
+const SOUNDS = [
+  { id: 'white',  name: '白噪音', icon: ICONS.white,  build: buildWhite },
+  { id: 'rain',   name: '雨声',   icon: ICONS.rain,   build: buildRain },
+  { id: 'storm',  name: '雷雨',   icon: ICONS.storm,  build: buildStorm },
+  { id: 'waves',  name: '海浪',   icon: ICONS.waves,  build: buildWaves },
+  { id: 'stream', name: '溪流',   icon: ICONS.stream, build: buildStream },
+  { id: 'fire',   name: '篝火',   icon: ICONS.fire,   build: buildFire },
+  { id: 'wind',   name: '风声',   icon: ICONS.wind,   build: buildWind },
+  { id: 'forest', name: '森林',   icon: ICONS.forest, build: buildForest }
+];
+const activeSounds = new Map();
+
+function startSound(id) {
+  const def = SOUNDS.find(s => s.id === id);
+  if (!def) return;
+  const g = AC.createGain();
+  g.gain.value = 0.0001;
+  g.connect(master);
+  const stops = def.build(g) || [];
+  const t = AC.currentTime;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(1, t + .5);
+  activeSounds.set(id, { gain: g, stops });
+}
+
+function stopSound(id) {
+  const s = activeSounds.get(id);
+  if (!s) return;
+  activeSounds.delete(id);
+  const t = AC.currentTime;
+  s.gain.gain.cancelScheduledValues(t);
+  s.gain.gain.setValueAtTime(Math.max(s.gain.gain.value, .0001), t);
+  s.gain.gain.exponentialRampToValueAtTime(.0001, t + .35);
+  setTimeout(() => {
+    s.stops.forEach(f => { try { f(); } catch (e) {} });
+    try { s.gain.disconnect(); } catch (e) {}
+  }, 400);
+}
+
+function renderSounds() {
+  const wrap = $('#sounds');
+  wrap.innerHTML = SOUNDS.map(s => `
+    <div class="sound" data-sound="${s.id}">
+      <span class="ic"><svg viewBox="0 0 24 24">${s.icon}</svg></span>
+      <span class="nm">${s.name}</span>
+      <span class="st"></span>
+    </div>`).join('');
+}
+
+$('#sounds').addEventListener('click', e => {
+  const btn = e.target.closest('.sound');
+  if (!btn) return;
+  const id = btn.dataset.sound;
+  if (!ensureCtx()) return;
+  if (activeSounds.has(id)) {
+    stopSound(id);
+    btn.classList.remove('on');
+  } else {
+    startSound(id);
+    btn.classList.add('on');
+  }
+});
+
+/* ---------- 提示音 ---------- */
+function chime() {
+  if (!ensureCtx()) return;
+  const t0 = AC.currentTime;
+  [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+    const o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = AC.createGain();
+    const t = t0 + i * 0.13;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(.16, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + 2.5);
+  });
+}
+
+/* =========================================================
+   音乐播放器
+   ========================================================= */
+let tracks = [];
+let currentId = null;
+let playMode = store.get('playMode', 'list'); // list | random | single
+let uid = 0;
+
+const MODE_TEXT = { list: '顺序播放', random: '随机播放', single: '单曲循环' };
+const MODE_ICON = {
+  list:   `<svg viewBox="0 0 24 24">${ICONS.list}</svg>`,
+  random: `<svg viewBox="0 0 24 24">${ICONS.random}</svg>`,
+  single: `<svg viewBox="0 0 24 24">${ICONS.single}</svg>`
+};
+
+function renderPlaylist() {
+  const list = $('#playlist');
+  if (!tracks.length) {
+    list.innerHTML = `<div class="empty">还没有音乐<br />导入 .mp3 后可随机或顺序播放</div>`;
+    $('#musicNow').textContent = '未在播放';
+    return;
+  }
+  list.innerHTML = tracks.map((t, i) => `
+    <div class="track ${t.id === currentId ? 'on' : ''}" data-id="${t.id}">
+      <span class="idx">${i + 1}</span>
+      <span class="tname" title="${esc(t.name)}">${esc(t.name)}</span>
+      ${t.id === currentId ? '<span class="eq"><i></i><i></i><i></i></span>' : ''}
+      <span class="tdur">${t.duration ? fmt(t.duration) : '--:--'}</span>
+      <button class="del" data-del="${t.id}" title="移除">✕</button>
+    </div>`).join('');
+  const cur = tracks.find(t => t.id === currentId);
+  $('#musicNow').textContent = cur ? `正在播放 · ${cur.name}` : `共 ${tracks.length} 首`;
+}
+
+function updateModeBtn() {
+  $('#modeBtn').innerHTML = `${MODE_ICON[playMode]} <b>${MODE_TEXT[playMode]}</b>`;
+}
+
+function playTrack(id) {
+  const t = tracks.find(x => x.id === id);
+  if (!t) return;
+  currentId = id;
+  musicEl.src = t.url;
+  ensureCtx();
+  musicEl.play().catch(() => {});
+  renderPlaylist();
+  updatePlayBtn();
+}
+
+const BTN_ICON = {
+  play:  '<svg viewBox="0 0 24 24"><path d="M7.5 4.6 20 12 7.5 19.4z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="6.6" y="4.6" width="3.6" height="14.8" rx="1.2"/><rect x="13.8" y="4.6" width="3.6" height="14.8" rx="1.2"/></svg>'
+};
+
+function updatePlayBtn() {
+  $('#playBtn').innerHTML = musicEl.paused ? BTN_ICON.play : BTN_ICON.pause;
+}
+
+function nextTrack() {
+  if (!tracks.length) return;
+  if (playMode === 'random') {
+    if (tracks.length === 1) return playTrack(tracks[0].id);
+    let n;
+    do { n = tracks[Math.floor(Math.random() * tracks.length)]; } while (n.id === currentId);
+    return playTrack(n.id);
+  }
+  const i = tracks.findIndex(t => t.id === currentId);
+  playTrack(tracks[(i + 1) % tracks.length].id);
+}
+
+function prevTrack() {
+  if (!tracks.length) return;
+  const i = tracks.findIndex(t => t.id === currentId);
+  playTrack(tracks[(i - 1 + tracks.length) % tracks.length].id);
+}
+
+function addFiles(fileList) {
+  const files = Array.from(fileList).filter(f =>
+    /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name) || (f.type && f.type.startsWith('audio/')));
+  if (!files.length) { toast('请选择音频文件（支持 mp3 / wav / m4a 等）'); return; }
+  const wasEmpty = tracks.length === 0;
+  files.forEach(f => {
+    const url = URL.createObjectURL(f);
+    const t = { id: ++uid, name: f.name.replace(/\.[^.]+$/, ''), url, duration: 0 };
+    tracks.push(t);
+    const probe = new Audio();
+    probe.preload = 'metadata';
+    probe.src = url;
+    probe.addEventListener('loadedmetadata', () => {
+      t.duration = isFinite(probe.duration) ? probe.duration : 0;
+      renderPlaylist();
+    }, { once: true });
+  });
+  renderPlaylist();
+  toast(`已导入 ${files.length} 个音频`);
+  if (wasEmpty && tracks[0]) playTrack(tracks[0].id);
+}
+
+function removeTrack(id) {
+  const i = tracks.findIndex(t => t.id === id);
+  if (i < 0) return;
+  const t = tracks[i];
+  const wasCurrent = id === currentId;
+  tracks.splice(i, 1);
+  try { URL.revokeObjectURL(t.url); } catch (e) {}
+  if (wasCurrent) {
+    musicEl.pause();
+    musicEl.removeAttribute('src');
+    musicEl.load();
+    currentId = null;
+    if (tracks.length) playTrack(tracks[Math.min(i, tracks.length - 1)].id);
+  }
+  renderPlaylist();
+  updatePlayBtn();
+}
+
+/* ---------- 音乐事件 ---------- */
+$('#fileInput').addEventListener('change', e => {
+  addFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dz = $('#dropZone');
+dz.addEventListener('click', () => $('#fileInput').click());
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('over');
+  if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+
+$('#playlist').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { removeTrack(Number(del.dataset.del)); return; }
+  const tr = e.target.closest('.track');
+  if (tr) playTrack(Number(tr.dataset.id));
+});
+
+$('#playBtn').addEventListener('click', () => {
+  if (!tracks.length) { $('#fileInput').click(); return; }
+  if (!currentId) { playTrack(tracks[0].id); return; }
+  if (musicEl.paused) { ensureCtx(); musicEl.play().catch(() => {}); }
+  else musicEl.pause();
+});
+$('#nextBtn').addEventListener('click', nextTrack);
+$('#prevBtn').addEventListener('click', prevTrack);
+$('#modeBtn').addEventListener('click', () => {
+  const order = ['list', 'random', 'single'];
+  playMode = order[(order.indexOf(playMode) + 1) % order.length];
+  store.set('playMode', playMode);
+  updateModeBtn();
+  toast(`播放模式：${MODE_TEXT[playMode]}`);
+});
+
+musicEl.addEventListener('play', updatePlayBtn);
+musicEl.addEventListener('pause', updatePlayBtn);
+musicEl.addEventListener('ended', () => {
+  if (playMode === 'single') { musicEl.currentTime = 0; musicEl.play().catch(() => {}); return; }
+  nextTrack();
+});
+musicEl.addEventListener('timeupdate', () => {
+  const d = musicEl.duration || 0;
+  const p = d ? musicEl.currentTime / d : 0;
+  $('#musicProg').style.width = (p * 100) + '%';
+  $('#musicTime').textContent = `${fmt(musicEl.currentTime || 0)} / ${fmt(d)}`;
+});
+musicEl.addEventListener('loadedmetadata', () => {
+  const t = tracks.find(x => x.id === currentId);
+  if (t && isFinite(musicEl.duration)) { t.duration = musicEl.duration; renderPlaylist(); }
+});
+
+$('#musicBar').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const p = clamp((e.clientX - r.left) / r.width, 0, 1);
+  if (musicEl.duration) musicEl.currentTime = p * musicEl.duration;
+});
+
+/* ---------- 音量 ---------- */
+const ambRange = $('#ambVol'), musRange = $('#musVol');
+ambRange.value = Math.round(ambienceVol * 100);
+musRange.value = Math.round(musicVol * 100);
+$('#ambPct').textContent = ambRange.value + '%';
+$('#musPct').textContent = musRange.value + '%';
+fillRange(ambRange); fillRange(musRange);
+
+ambRange.addEventListener('input', e => {
+  ambienceVol = e.target.value / 100;
+  store.set('ambVol', ambienceVol);
+  $('#ambPct').textContent = e.target.value + '%';
+  fillRange(e.target);
+  if (master && AC) master.gain.setTargetAtTime(ambienceVol, AC.currentTime, .05);
+});
+musRange.addEventListener('input', e => {
+  musicVol = e.target.value / 100;
+  store.set('musVol', musicVol);
+  $('#musPct').textContent = e.target.value + '%';
+  fillRange(e.target);
+  if (musicGain && AC) musicGain.gain.setTargetAtTime(musicVol, AC.currentTime, .05);
+});
+
+/* =========================================================
+   计时器事件
+   ========================================================= */
+$('#modeTabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) setMode(b.dataset.mode);
+});
+el.start.addEventListener('click', startTimer);
+el.reset.addEventListener('click', resetTimer);
+el.plus.addEventListener('click', () => adjust(5));
+el.minus.addEventListener('click', () => adjust(-5));
+
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || T.mode !== 'countdown' || T.running) return;
+  T.duration = Number(b.dataset.min) * 60;
+  T.remaining = T.duration;
+  store.set('duration', T.duration);
+  syncPresets();
+  render();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); startTimer(); }
+  else if (e.key === 'r' || e.key === 'R') { resetTimer(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (T.mode === 'countdown') adjust(5); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); if (T.mode === 'countdown') adjust(-5); }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) b.blur();
+});
+
+/* =========================================================
+   初始化
+   ========================================================= */
+renderSounds();
+renderPlaylist();
+loadStats();
+syncPresets();
+updateModeBtn();
+updatePlayBtn();
+applyModeUI();
+resetTimer();
+render();
+</script>
+</body>
+</html>
